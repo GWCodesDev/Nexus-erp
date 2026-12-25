@@ -91,17 +91,13 @@ function currency(
 }
 
 function formatDate(value: string) {
-  const datePart = value.includes('T')
-    ? value.slice(0, 10)
-    : value;
+  const date = new Date(value);
 
-  const [year, month, day] = datePart.split('-');
-
-  if (!year || !month || !day) {
+  if (Number.isNaN(date.getTime())) {
     return '—';
   }
 
-  return `${day}/${month}/${year}`;
+  return date.toLocaleDateString('pt-BR');
 }
 
 function formatDateOnly(value: string) {

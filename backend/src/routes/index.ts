@@ -22,6 +22,7 @@ import {
   financialTransactionSchema,
 } from '../validations/schemas.js';
 
+import { addDays, dayOf, endOfDay, startOfDay } from '../dates.js';
 import { completeSale } from '../services/sale.service.js';
 import { login as loginUser, refresh as refreshUser } from '../services/auth.service.js';
 
@@ -853,9 +854,8 @@ r.get(
   authenticate,
   asyncHandler(async (_req, res) => {
     const today = new Date();
-    const startDate = new Date(today);
-    startDate.setHours(0, 0, 0, 0);
-    startDate.setDate(startDate.getDate() - 29);
+    const firstDay = addDays(dayOf(today), -29);
+    const startDate = startOfDay(firstDay);
 
     const [
       customers,
@@ -912,14 +912,11 @@ r.get(
 
     const days = new Map<string, number>();
     for (let index = 0; index < 30; index += 1) {
-      const date = new Date(startDate);
-      date.setDate(startDate.getDate() + index);
-      const key = date.toISOString().slice(0, 10);
-      days.set(key, 0);
+      days.set(addDays(firstDay, index), 0);
     }
 
     for (const sale of periodSales) {
-      const key = sale.createdAt.toISOString().slice(0, 10);
+      const key = dayOf(sale.createdAt);
       const amount = Number(sale.total);
       days.set(key, (days.get(key) ?? 0) + amount);
     }
@@ -954,31 +951,12 @@ r.get(
     const startParam = String(req.query.startDate ?? '');
     const endParam = String(req.query.endDate ?? '');
 
-    const now = new Date();
+    const today = dayOf(new Date());
+    const firstDay = startParam || addDays(today, -29);
+    const lastDay = endParam || today;
 
-    const startDate = startParam
-      ? new Date(`${startParam}T00:00:00`)
-      : new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() - 29,
-          0,
-          0,
-          0,
-          0,
-        );
-
-    const endDate = endParam
-      ? new Date(`${endParam}T23:59:59.999`)
-      : new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          23,
-          59,
-          59,
-          999,
-        );
+    const startDate = startOfDay(firstDay);
+    const endDate = endOfDay(lastDay);
 
     if (
       Number.isNaN(startDate.getTime()) ||
@@ -1177,32 +1155,16 @@ r.get(
       }
     >();
 
-    const cursor = new Date(startDate);
-
-    while (cursor <= endDate) {
-      const year = cursor.getFullYear();
-      const month = String(cursor.getMonth() + 1).padStart(2, '0');
-      const day = String(cursor.getDate()).padStart(2, '0');
-
-      const key = `${year}-${month}-${day}`;
-
-      dailyMap.set(key, {
-        date: key,
+    for (let day = firstDay; day <= lastDay; day = addDays(day, 1)) {
+      dailyMap.set(day, {
+        date: day,
         revenue: 0,
         sales: 0,
       });
-
-      cursor.setDate(cursor.getDate() + 1);
     }
 
     for (const sale of sales) {
-      const date = sale.createdAt;
-
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-
-      const key = `${year}-${month}-${day}`;
+      const key = dayOf(sale.createdAt);
 
       const existing = dailyMap.get(key);
 
@@ -1216,8 +1178,8 @@ r.get(
 
     return res.json({
       period: {
-        start: startParam || startDate.toISOString(),
-        end: endParam || endDate.toISOString(),
+        start: firstDay,
+        end: lastDay,
       },
 
       sales: {

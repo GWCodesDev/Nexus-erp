@@ -24,6 +24,7 @@ const input = {
 describe('completeSale', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ now: new Date('2026-12-25T02:52:00Z') });
     tx.product.findMany.mockResolvedValue([{ id: 'mouse', price: new Prisma.Decimal(50) }]);
     tx.product.updateMany.mockResolvedValue({ count: 1 });
     tx.sale.create.mockResolvedValue({ id: 'abcdef12-3456' });
@@ -38,6 +39,7 @@ describe('completeSale', () => {
     const { data } = tx.financialTransaction.create.mock.calls[0][0];
     expect(data).toMatchObject({ type: 'INCOME', status: 'PAID', description: 'Venda abcdef12' });
     expect(Number(data.amount)).toBe(90);
+    expect(data.dueDate.toISOString().slice(0, 10)).toBe('2026-12-24');
   });
 
   it('não registra venda nem receita quando falta estoque', async () => {

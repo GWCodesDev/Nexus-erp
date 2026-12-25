@@ -1,4 +1,5 @@
 import { prisma } from '../lib.js';
+import { dayOf } from '../dates.js';
 import { Prisma } from '@prisma/client';
 
 export async function completeSale(
@@ -10,6 +11,9 @@ export async function completeSale(
     items: { productId: string; quantity: number }[];
   },
 ) {
+  const now = new Date();
+  const today = new Date(dayOf(now));
+
   return prisma.$transaction(async (tx) => {
     const productIds = input.items.map((item) => item.productId);
     const uniqueProductIds = new Set(productIds);
@@ -62,9 +66,9 @@ export async function completeSale(
         payment: {
           create: {
             amount: total,
-            dueDate: new Date(),
+            dueDate: today,
             status: 'PAID',
-            paidAt: new Date(),
+            paidAt: now,
           },
         },
       },
@@ -78,8 +82,8 @@ export async function completeSale(
         description: `Venda ${sale.id.slice(0, 8)}`,
         amount: total,
         status: 'PAID',
-        dueDate: new Date(),
-        paidAt: new Date(),
+        dueDate: today,
+        paidAt: now,
       },
     });
 

@@ -8,6 +8,7 @@ const schema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
   CORS_ORIGINS: z.string().optional(),
   DEMO_EMAIL: z.string().trim().toLowerCase().email().default('visitante@nexuserp.com'),
+  APP_TIMEZONE: z.string().default('America/Porto_Velho'),
   PORT: z.coerce.number().int().positive().default(3333),
 });
 
