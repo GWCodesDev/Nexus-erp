@@ -25,6 +25,10 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/package.json ./package.json
 
+# O pooler do Neon pode segurar a trava do Prisma e impedir o servidor de ligar.
+# Com uma instancia so, ela nao e necessaria.
+ENV PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1
+
 EXPOSE 3333
 
 CMD ["sh", "-c", "npx prisma migrate deploy && if [ \"$RUN_SEED\" = \"true\" ]; then npx tsx prisma/seed.ts; fi && node dist/server.js"]
