@@ -1,6 +1,21 @@
 # Nexus ERP
 
-Plataforma SaaS de gestão empresarial com frontend React/Vite, API REST TypeScript/Express, PostgreSQL/Prisma e autenticação JWT com refresh token.
+Sistema de vendas, estoque e financeiro para pequenas empresas. Quando uma venda é registrada, o estoque baixa e o valor entra no financeiro.
+
+**[Abrir o sistema](https://nexus-erp-frontend-pi.vercel.app)**: a conta de visitante já vem preenchida, é só entrar. O servidor é gratuito e pode levar cerca de um minuto para acordar. Todos os dados são fictícios.
+
+![Painel com faturamento, clientes, vendas e receita dos últimos 30 dias](docs/painel.jpg)
+
+## O que dá para fazer
+
+- Registrar vendas com vários produtos, desconto e forma de pagamento.
+- Cadastrar clientes e produtos.
+- Acompanhar o financeiro e exportar relatórios em CSV.
+- Separar o acesso por função: o visitante cadastra e vende, mas não edita nem apaga.
+
+![Tela de nova venda](docs/vendas.jpg)
+
+Feito com React, TypeScript, Express, Prisma e PostgreSQL. O login usa JWT com refresh token.
 
 ## Arquitetura
 
@@ -96,3 +111,7 @@ Antes de deployar, confirme que as variáveis de produção foram configuradas e
 - `GET /api/financial`
 - `GET /api/dashboard`
 - `GET /api/reports/:type?format=csv`
+
+## Autor
+
+Gabriel William · [Portfólio](https://gwcodes.com.br) · [LinkedIn](https://www.linkedin.com/in/gabriel-william7/)

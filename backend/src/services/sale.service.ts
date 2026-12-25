@@ -71,6 +71,18 @@ export async function completeSale(
       include: { items: true, payment: true },
     });
 
+    // Sem isto a venda não aparece no financeiro nem no saldo dos relatórios
+    await tx.financialTransaction.create({
+      data: {
+        type: 'INCOME',
+        description: `Venda ${sale.id.slice(0, 8)}`,
+        amount: total,
+        status: 'PAID',
+        dueDate: new Date(),
+        paidAt: new Date(),
+      },
+    });
+
     for (const item of input.items) {
       await tx.stockMovement.create({
         data: {

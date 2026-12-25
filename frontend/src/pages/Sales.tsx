@@ -295,6 +295,12 @@ export function Sales() {
         queryClient.invalidateQueries({
           queryKey: ['products'],
         }),
+        queryClient.invalidateQueries({
+          queryKey: ['financial'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['reports'],
+        }),
       ]);
     } catch (requestError) {
       setError(
