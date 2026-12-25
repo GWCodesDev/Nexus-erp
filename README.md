@@ -114,4 +114,4 @@ Antes de deployar, confirme que as variáveis de produção foram configuradas e
 
 ## Autor
 
-Gabriel William · [Portfólio](https://gwcodes.com.br) · [LinkedIn](https://www.linkedin.com/in/gabriel-william7/)
+Gabriel William · [Portfólio](https://gwcodes.com.br) · [LinkedIn](https://www.linkedin.com/in/gwcodes/)
