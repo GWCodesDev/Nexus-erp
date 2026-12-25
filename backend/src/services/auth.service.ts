@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib.js';
@@ -6,14 +7,15 @@ import { env } from '../config/env.js';
 const ACCESS_TTL_SECONDS = 15 * 60;
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-function tokens(id: string, role: string) {
+function tokens(id: string, role: string, email: string) {
   return {
-    accessToken: jwt.sign({ role }, env.JWT_ACCESS_SECRET, {
+    accessToken: jwt.sign({ role, demo: email === env.DEMO_EMAIL }, env.JWT_ACCESS_SECRET, {
       subject: id,
       expiresIn: ACCESS_TTL_SECONDS,
     }),
     refreshToken: jwt.sign({}, env.JWT_REFRESH_SECRET, {
       subject: id,
+      jwtid: randomUUID(), // sem isto, duas entradas no mesmo segundo geram o mesmo token
       expiresIn: '7d',
     }),
   };
@@ -29,7 +31,7 @@ export async function login(email: string, password: string) {
     throw new Error('INVALID_CREDENTIALS');
   }
 
-  const tokenSet = tokens(user.id, user.role.name);
+  const tokenSet = tokens(user.id, user.role.name, user.email);
   await prisma.refreshToken.create({
     data: {
       token: tokenSet.refreshToken,
@@ -65,7 +67,7 @@ export async function refresh(token: string) {
     }
 
     await prisma.refreshToken.delete({ where: { id: stored.id } });
-    const tokenSet = tokens(stored.user.id, stored.user.role.name);
+    const tokenSet = tokens(stored.user.id, stored.user.role.name, stored.user.email);
     await prisma.refreshToken.create({
       data: {
         token: tokenSet.refreshToken,

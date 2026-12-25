@@ -36,14 +36,22 @@ docker compose up --build -d
 Frontend: `http://localhost:8080`.
 API: `http://localhost:3333`.
 
-O container da API executa as migrations automaticamente. No Compose local, `RUN_SEED=true` executa também o seed idempotente e cria o administrador inicial.
+O container da API executa as migrations automaticamente. No Compose local, `RUN_SEED=true` executa também o seed idempotente, que cria a conta de visitante e o administrador.
 
-Credenciais locais do administrador:
+Conta de visitante, já preenchida na tela de login:
 
-- E-mail: `admin@nexuserp.com`
-- Senha: `Nexus@123`
+- E-mail: `visitante@nexuserp.com`
+- Senha: `visitante123`
 
-**Não use essas credenciais em produção.** Defina `ADMIN_EMAIL` e `ADMIN_PASSWORD` próprios e mantenha `RUN_SEED=false` depois da inicialização.
+Ela é pública de propósito: vê o painel, o financeiro e os relatórios, cadastra e vende, mas não edita, não apaga e não vê a lista de usuários. Use apenas dados fictícios.
+
+O administrador só é criado quando `ADMIN_PASSWORD` está definida. As credenciais do `docker-compose.yml` servem apenas para uso local.
+
+### Trocar a senha do administrador em produção
+
+1. Defina `ADMIN_EMAIL` e uma `ADMIN_PASSWORD` nova nas variáveis do servidor.
+2. Coloque `RUN_SEED=true` e reinicie a API uma vez. A senha é trocada e as sessões antigas são encerradas.
+3. Volte `RUN_SEED` para `false`.
 
 ## Variáveis de ambiente
 
@@ -57,6 +65,7 @@ Backend:
 - `PORT`
 - `RUN_SEED` — somente para inicialização controlada
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — somente quando o seed for executado
+- `DEMO_EMAIL` / `DEMO_PASSWORD` — opcionais, mudam a conta de visitante (mude também em `frontend/src/pages/Login.tsx`)
 
 Frontend em desenvolvimento:
 

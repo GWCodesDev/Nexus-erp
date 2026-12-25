@@ -15,10 +15,15 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as {
       sub?: string;
       role?: RoleName;
+      demo?: boolean;
     };
 
     if (!payload.sub || !payload.role) {
       return res.status(401).json({ message: 'Token inválido' });
+    }
+
+    if (payload.demo && !['GET', 'HEAD', 'POST'].includes(req.method)) {
+      return res.status(403).json({ message: 'A conta de visitante não edita nem apaga dados.' });
     }
 
     req.auth = { id: payload.sub, role: payload.role };
